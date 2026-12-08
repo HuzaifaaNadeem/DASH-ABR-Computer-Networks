@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>DASH ABR Benchmark</title>
+    <style>
+        :root { color-scheme: dark; font-family: Inter, system-ui, sans-serif; }
+        body { margin: 0; background: #111827; color: #e5e7eb; }
+        main { width: min(1120px, 94vw); margin: 28px auto; }
+        h1 { margin: 0 0 8px; font-size: 1.8rem; }
+        .sub { color: #9ca3af; margin-bottom: 20px; }
+        .panel { background: #1f2937; border: 1px solid #374151; border-radius: 12px; padding: 16px; margin-bottom: 16px; }
+        .controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; align-items: end; }
+        label { display: grid; gap: 6px; font-size: .9rem; color: #d1d5db; }
+        select, input, button { font: inherit; border-radius: 8px; border: 1px solid #4b5563; padding: 9px 10px; background: #111827; color: #f9fafb; }
+        button { cursor: pointer; font-weight: 650; }
+        button.primary { background: #2563eb; border-color: #2563eb; }
+        button:disabled { opacity: .45; cursor: not-allowed; }
+        video { display: block; width: 100%; max-height: 64vh; background: #000; border-radius: 10px; }
+        .metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-top: 14px; }
+        .metric { background: #111827; border-radius: 8px; padding: 10px; }
+        .metric span { display: block; color: #9ca3af; font-size: .78rem; }
+        .metric strong { display: block; margin-top: 3px; font-size: 1.1rem; }
+        #status { min-height: 1.4em; color: #93c5fd; margin-top: 10px; overflow-wrap: anywhere; }
+        code { color: #bfdbfe; }
+    </style>
+</head>
+<body>
+<main>
+    <h1>Adaptive Bitrate Video Streaming with DASH</h1>
+    <div class="sub">Throughput vs BOLA vs Dynamic ABR experimental client</div>
+
+    <section class="panel controls">
+        <label>ABR strategy
+            <select id="abrStrategy">
+                <option value="throughput">Throughput-based</option>
+                <option value="bola">Buffer-based (BOLA)</option>
+                <option value="dynamic">Dynamic (Hybrid)</option>
+            </select>
+        </label>
+        <label>Network profile
+            <select id="profile">
+                <option value="A">A - Stable 5 Mbps</option>
+                <option value="B">B - 10 → 1 → 6 Mbps</option>
+                <option value="C">C - 0.8 ↔ 4 Mbps</option>
+            </select>
+        </label>
+        <label>Run number
+            <input id="runNumber" type="number" min="1" max="5" value="1">
+        </label>
+        <label>Manifest URL
+            <input id="manifestUrl" type="text" value="/dash/stream.mpd">
+        </label>
+        <button id="startButton" class="primary">Start experiment</button>
+        <button id="stopButton" disabled>Stop / reset</button>
+    </section>
+
+    <section class="panel">
+        <video id="videoPlayer" controls preload="auto"></video>
+        <div class="metrics">
+            <div class="metric"><span>Run ID</span><strong id="runId">-</strong></div>
+            <div class="metric"><span>Bitrate</span><strong id="bitrate">- kbps</strong></div>
+            <div class="metric"><span>Buffer</span><strong id="buffer">- s</strong></div>
+            <div class="metric"><span>Throughput</span><strong id="throughput">- kbps</strong></div>
+            <div class="metric"><span>Quality switches</span><strong id="switches">0</strong></div>
+            <div class="metric"><span>Rebuffer events</span><strong id="stalls">0</strong></div>
+        </div>
+        <div id="status">Ready.</div>
+    </section>
+
+    <section class="panel">
+        Start experiment applies the selected bandwidth profile to both routers and starts packet capture.
+        Let the video finish to save a complete run. Stop / reset saves an interrupted run.
+        Results are stored in the session folder printed by the launcher.
+    </section>
+</main>
+
+<!-- setup_topology.sh stage downloads this pinned dependency for offline namespace experiments. -->
+<script src="/vendor/dash.all.min.js"></script>
+<script src="/app.js"></script>
+</body>
+</html>

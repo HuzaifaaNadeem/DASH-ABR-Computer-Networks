@@ -1,0 +1,48 @@
+REQUIREMENT MAPPING
+
+Assignment pages 1-2 and Project 25 on page 23, plus the submitted proposal.
+
+Two routers and three subnets
+  setup_topology.sh creates dashclient, dashr1, dashr2, dashserver and veth links.
+  Static routes and forwarding connect the networks. lab.py saves routing and
+  traceroute output. The localhost bridge originates upstream in dashclient.
+
+3-5 minute video, five bitrates, 2-4 second DASH segments
+  media/source.mp4 contains the supplied 192.743-second video. encode_dash.sh
+  builds five H.264 representations with two-second segments and AAC audio.
+
+Nginx origin and production dash.js rules
+  nginx.conf serves HTTP/1.1 on 8080 and TLS HTTP/2 on 8443. app.js selects
+  throughput, BOLA or dynamic using dash.js 5.2.1 settings.
+
+Router bandwidth replay and event collector
+  lab_collector.py applies profiles at run start, logs transitions and starts
+  per-run capture. logger_server.py validates and writes telemetry. Runtime
+  errors and interrupted attempts are preserved and excluded from analysis.
+
+Three traces, five runs per ABR rule
+  batch.py executes 45 full video playbacks in fresh browser contexts.
+  finalize.py validates coverage and selects successful attempts.
+
+Metrics and spread
+  analyze_results.py computes startup delay, stalls, ratio, bitrate, switches
+  and explicit composite QoE. packet_metrics.py derives TCP payload utilization.
+  Aggregation reports mean and sample standard deviation. CSV and PNG outputs
+  are generated from measured session data.
+
+Packet evidence and annotated screenshots
+  lab.py captures the complete session; lab_collector.py captures each run.
+  Captures are converted to pcapng. The batch saves player screenshots.
+  Required annotated Wireshark screenshots must be prepared from actual
+  captures using docs/EVALUATION.txt after running the project.
+
+Technical report, reproducibility and AI disclosure
+  report.py generates an eight-page report with the session's measured table,
+  architecture, methods, limitations and an AI disclosure draft for team review.
+  README.txt and docs/EVALUATION.txt explain setup and the evaluation sequence.
+
+Scope decisions
+  WSL 2 and native Ubuntu use the same namespaces implementation.
+  HTTP/1.1 is the primary 45-run matrix. HTTP/2 is supported and can be evaluated
+  in its own session. A custom ABR algorithm and competing-client fairness are
+  optional features in the assignment and have not been selected for this build.

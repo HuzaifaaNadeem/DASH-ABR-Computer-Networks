@@ -1,0 +1,15 @@
+PACKAGING VALIDATION
+Python modules passed syntax parsing.
+PowerShell launcher passed PowerShell parser validation.
+JavaScript passed Node syntax and regression checks.
+Collector regression checks passed for request validation, concurrent-run
+rejection, successful finalization, capture conversion lifecycle with mocked
+Linux commands, and rejection of missing playback events.
+A synthetic 45-run fixture verified startup delay, rebuffer ratio, switches,
+media-time-weighted bitrate, utilization merge, plots, and eight-page report.
+Synthetic fixture outputs remain outside the deliverable package.
+The report was rendered and visually inspected, including its populated table.
+The supplied video duration is 192.743 seconds.
+Real Linux namespaces, traffic shaping, Chrome playback, Nginx, and capture
+must still be verified on the user's Ubuntu WSL 2 installation because the
+authoring environment returns Wsl/E_ACCESSDENIED.

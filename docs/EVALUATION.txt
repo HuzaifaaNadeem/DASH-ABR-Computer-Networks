@@ -1,0 +1,75 @@
+LIVE EVALUATION PROCEDURE
+
+Before evaluation
+1. Complete first setup and encoding while internet is available.
+2. Run mode 2 to generate the 45-run primary matrix. Check completion.json
+   reports complete_runs 45 and missing []. Review all capture and log errors.
+3. Run mode 3 only if you want the optional full HTTP/2 comparison. For a short
+   HTTP/2 demonstration, use mode 1 and visit the HTTPS endpoint instead.
+4. Save annotated Wireshark screenshots described below and review the
+   generated Technical-Report.pdf with your team. Add your interpretation of
+   the measured plots and confirm the AI disclosure accurately reflects work.
+5. Keep a copy of the full results session alongside the source ZIP.
+
+During evaluation, approximately 12-15 minutes
+1. Launch mode 1. Explain the two routers and three subnets using the addressing
+   table in the report. Show the saved routing-and-traceroute.txt output.
+2. Open http://localhost:8080/. Explain the MPD, representations, two-second
+   segments, TCP origin ports and the collector.
+3. Select throughput, profile B, repetition 1. Click Start experiment.
+   At 30 seconds the link falls from 10 Mbps to 1 Mbps. At 60 seconds it rises
+   to 6 Mbps. Observe bitrate, buffer level and stalls. Let the video finish.
+4. Click Stop / reset and repeat B with BOLA. Explain that BOLA uses buffer
+   occupancy and throughput ABR uses estimated download throughput. Actual
+   behavior depends on buffered media and the measured download history.
+5. Show profile C with dynamic ABR if time permits. Explain that dynamic
+   combines the two rules. For a shorter evaluation use the previously
+   collected full matrix to discuss this condition.
+6. Press Ctrl+C in the launcher to finalize captures and the report.
+7. Show analysis/aggregate_metrics.csv and the comparison plots from the full
+   batch session. State the five repetitions, mean, sample standard deviation,
+   and precise QoE definition. Explain the measured trade-offs for each profile.
+8. Open captures/session.pcapng in Wireshark and demonstrate the packet evidence.
+
+PACKET EVIDENCE AND ANNOTATIONS
+
+Install Wireshark on Windows or Ubuntu for graphical inspection. Capture
+generation itself uses tcpdump and editcap installed by the launcher.
+For each screenshot, include the packet list and expanded protocol details.
+Use arrows/text annotations with frame number and the fields you are explaining.
+
+TCP establishment
+  Filter tcp.flags.syn == 1
+  Show client 10.0.1.10, server 10.0.3.10, source port, destination 8080 or
+  8443, and SYN/SYN-ACK/ACK. Follow the TCP stream to include the final ACK.
+
+HTTP/DASH exchange
+  Filter http.request
+  Show GET /dash/stream.mpd and a chunk-*.m4s request, response status 200,
+  HTTP/1.1, ports and Content-Type. If necessary use Decode As -> HTTP for
+  TCP port 8080. Explain that MPD metadata describes the bitrate ladder.
+
+Router evidence
+  Show routing-and-traceroute.txt with both remote-subnet static routes and
+  hops R1, R2 and server. Show tc state in a second Ubuntu terminal during
+  playback using sudo bash ~/dash-abr-final/setup_topology.sh show.
+
+HTTP/2, if demonstrated
+  Use a mode-3 capture and its tls-keys.log. In Wireshark Preferences,
+  Protocols -> TLS -> (Pre)-Master-Secret log filename, select that key log.
+  Filter http2 and expand HEADERS/DATA, stream ID, addresses and ports.
+  Show Nginx access log proto=HTTP/2.0 as protocol confirmation.
+  A browser opened manually needs its own SSLKEYLOGFILE configuration.
+
+Performance evidence
+  Filter tcp.analysis.retransmission for retransmissions if present.
+  Open a TCP throughput graph and compare its timing with network_profile.csv.
+  Absence of retransmissions is a valid result. Explain observed packets only.
+
+FINAL SUBMISSION CHECK
+
+Include source, README, proposal, the measured technical report, architecture
+and addressing, run/aggregate metrics and plots, .pcapng traces, annotated
+Wireshark screenshots, and the team's reviewed AI-use disclosure. The brief's
+Project 25 instructions require five repetitions per rule and trace. A live
+demonstration with fewer runs supplements the saved full experiment matrix.
